@@ -17,7 +17,7 @@ def test_predict_format_lama():
 
 def test_mentah_sama_dengan_format_lama():
     lama = client.post("/predict", json={**CONTOH, "BMI": 27.7, "Age": 9}).json()
-    baru = client.post("/predict/mentah", json={**CONTOH, "umur_tahun": 55, "tinggi_cm": 170, "berat_kg": 80}).json()
+    baru = client.post("/predict/mentah", json={**CONTOH, "umur_tahun": 60, "tinggi_cm": 170, "berat_kg": 80}).json()
     assert baru["probability"] == lama["probability"]
 
 def test_input_tidak_valid_ditolak():
