@@ -166,16 +166,4 @@ Beberapa hal yang perlu dibaca bersama angka di atas:
 - Kalibrasi tidak dipakai. Kalibrasi memperbaiki Log Loss, tetapi G-Mean turun karena recall prediabetes ikut turun. Skor yang ditampilkan adalah skor risiko, bukan peluang sebenarnya.
 - Datanya survei BRFSS 2015 dari Amerika Serikat dan berupa laporan responden sendiri, jadi hasilnya belum tentu berlaku untuk populasi lain.
 
-## Status
 
-| Bagian | Status |
-|---|---|
-| Notebook 01 sampai 16 dan 18 | Selesai dan berisi output |
-| Notebook 17 (uji final) | Belum dijalankan, menunggu konfigurasi final disetujui pembimbing |
-| Model di API | Masih sementara, dari notebook 10 dengan ambang 0,39. Akan diganti model final dari notebook 17 |
-
-## Tim
-
-Joy Marthin Aruan, Rido Jeremi Siagian, dan Monica Sitanggang. D3 Teknologi Informasi, Institut Teknologi Del.
-
-Dataset: Behavioral Risk Factor Surveillance System (BRFSS) 2015, CDC.
