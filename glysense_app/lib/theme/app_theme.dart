@@ -4,14 +4,16 @@ import 'package:flutter/material.dart';
 class AppColors {
   AppColors._();
 
-  static const primary = Color(0xFF2563EB);
-  static const primaryDark = Color(0xFF1E3A8A);
-  static const accent = Color(0xFF14B8A6);
+  // Tema merah GlySense. Merah utama dibuat sedikit lebih gelap dari merah
+  // peringatan (riskHigh) supaya tombol dan header tidak terbaca sebagai bahaya.
+  static const primary = Color(0xFFC62833);
+  static const primaryDark = Color(0xFF7F1220);
+  static const accent = Color(0xFFE4572E);
   static const purple = Color(0xFF8B5CF6);
 
-  static const background = Color(0xFFF5F8FF);
+  static const background = Color(0xFFFFF7F6);
   static const surface = Colors.white;
-  static const border = Color(0xFFE2E8F0);
+  static const border = Color(0xFFEBDCDB);
 
   static const textPrimary = Color(0xFF0F172A);
   static const textSecondary = Color(0xFF64748B);
