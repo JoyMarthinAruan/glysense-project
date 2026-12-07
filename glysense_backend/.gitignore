@@ -1,0 +1,12 @@
+venv/
+__pycache__/
+*.pyc
+artifacts/
+data/
+hasil_eksperimen/
+.ipynb_checkpoints/
+*.joblib
+16_hasil_server.ipynb
+*.zip
+*_hasil_server.ipynb
+*.log

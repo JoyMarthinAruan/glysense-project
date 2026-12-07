@@ -23,7 +23,9 @@ __pycache__/
 
 # Model besar disimpan terpisah di Google Drive
 glysense_backend/artifacts/random_forest_final.joblib
+.venv/
+latihan_17/
 
 # Python virtual environment
 glysense_backend/venv/
-venv/	
+venv/
