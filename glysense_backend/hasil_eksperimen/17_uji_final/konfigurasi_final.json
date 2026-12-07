@@ -1,0 +1,51 @@
+{
+  "konfigurasi": {
+    "skenario": "B",
+    "model": "Hybrid_meta_berbobot",
+    "kalibrasi": false,
+    "aturan": "thr_gmean",
+    "parameter_aturan": 0.39,
+    "urutan_kelas": [
+      "tidak_diabetes",
+      "prediabetes",
+      "diabetes"
+    ],
+    "hyperparameter_rf": {
+      "n_estimators": 400,
+      "min_samples_split": 10,
+      "min_samples_leaf": 2,
+      "max_features": "sqrt",
+      "max_depth": 20,
+      "bootstrap": false
+    },
+    "hyperparameter_xgb": {
+      "n_estimators": 300,
+      "min_child_weight": 5,
+      "max_depth": 4,
+      "learning_rate": 0.03,
+      "subsample": 0.9,
+      "colsample_bytree": 1.0
+    },
+    "meta_learner_berbobot": true,
+    "n_fitur": 21,
+    "uji_cepat": false
+  },
+  "sumber_uji": "data/final_split/test_final_locked.csv",
+  "uji_cepat": false,
+  "konfigurasi_terkunci": {
+    "berkas": "konfigurasi_terkunci.json",
+    "sha256": "0776d3423403977624886192c0ee2d3717a07a08b3b3d6b69ed42d4fe85418d4",
+    "hash_commit": "bb10c3306212e49dbce292db52bc13438dcf74db",
+    "sudah_di_push": true
+  },
+  "metrik_uji": {
+    "Recall_0": 0.571675908378372,
+    "Recall_1": 0.5129589632829373,
+    "Recall_2": 0.46583675201584385,
+    "Precision_1": 0.028073286052009455,
+    "F1_1": 0.398428569393267,
+    "Macro_F1": 0.5150176199325077,
+    "G_Mean": 0.516823874559051,
+    "Accuracy": 0.5558577735730054
+  }
+}
