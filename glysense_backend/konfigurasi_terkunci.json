@@ -1,0 +1,89 @@
+{
+  "versi": 1,
+  "dibuat": "2026-12-07",
+  "keterangan": "Parameter yang dikunci sebelum notebook 17 (uji final). Berkas ini harus di-commit sebelum notebook 17 dijalankan dan tidak boleh diubah setelahnya.",
+  "konfigurasi_utama": {
+    "nama": "STK-B",
+    "skenario": "B",
+    "model": "Hybrid_meta_berbobot",
+    "kalibrasi": false,
+    "aturan": "thr_gmean",
+    "tau": 0.39
+  },
+  "pembanding_setara": {
+    "nama": "XGB-B′",
+    "skenario": "B",
+    "model": "XGB",
+    "kalibrasi": false,
+    "aturan": "alpha_gmean",
+    "alpha": 1.223
+  },
+  "aturan_argmax_untuk_delapan_model": true,
+  "tau_thr_gmean_delapan_model": {
+    "RF-A′": 0.018,
+    "XGB-A′": 0.024,
+    "STK-A": 0.046,
+    "STK-AM": 0.38,
+    "RF-B′": 0.16,
+    "XGB-B′": 0.37,
+    "STK-BD": 0.034,
+    "STK-B": 0.39
+  },
+  "hyperparameter": {
+    "B": {
+      "RF": {
+        "n_estimators": 400,
+        "min_samples_split": 10,
+        "min_samples_leaf": 2,
+        "max_features": "sqrt",
+        "max_depth": 20,
+        "bootstrap": false
+      },
+      "XGB": {
+        "n_estimators": 300,
+        "min_child_weight": 5,
+        "max_depth": 4,
+        "learning_rate": 0.03,
+        "subsample": 0.9,
+        "colsample_bytree": 1.0
+      }
+    },
+    "A": {
+      "RF": {
+        "n_estimators": 400,
+        "min_samples_split": 15,
+        "min_samples_leaf": 2,
+        "max_features": null,
+        "max_depth": null,
+        "bootstrap": false
+      },
+      "XGB": {
+        "subsample": 0.9,
+        "n_estimators": 300,
+        "min_child_weight": 1,
+        "max_depth": 8,
+        "learning_rate": 0.1,
+        "colsample_bytree": 0.9
+      }
+    }
+  },
+  "pembobotan": {
+    "skenario_A": "tanpa bobot",
+    "skenario_B": "RF class_weight=balanced; XGBoost sample_weight balanced; meta-learner STK-B class_weight=balanced; STK-BD dan STK-A tanpa bobot meta; STK-AM meta berbobot"
+  },
+  "seed": {
+    "model": 42,
+    "bootstrap": 0,
+    "pembagian_data": 2026,
+    "cv_ckpt": 42,
+    "lipatan_dalam": 5
+  },
+  "bootstrap": {
+    "n_ulangan": 1000,
+    "tingkat_kepercayaan": 0.95
+  },
+  "sumber_parameter": {
+    "ckpt": "hasil_eksperimen/15_eksperimen_utama/ckpt (seed 42, skenario A dan B, 5 lipatan, OOF gabungan 202.944 baris)",
+    "params_skenario_A": "hasil_eksperimen/15a_tuning_skenario_a/params_skenario_A.json"
+  }
+}
