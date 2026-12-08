@@ -13,11 +13,13 @@ glysense_app/        Aplikasi Flutter (Android, web, desktop)
 glysense_backend/    API FastAPI, model, notebook eksperimen, dan tes
   main.py              Titik masuk API
   model/               predict.py (inferensi) dan preprocess.py (umur dan BMI)
-  notebooks/           Notebook 01 sampai 18, sudah berisi output
+  notebooks/           Notebook 01 sampai 18 dan 09b (lihat catatan notebook 17)
   tests/               Tes otomatis (pytest)
+  hasil_eksperimen/    Hasil uji final (notebook 17) dan SHAP kelas Diabetes (notebook 09b)
+  konfigurasi_terkunci.json  Parameter yang dikunci sebelum uji final
   requirements.txt     Dependensi untuk menjalankan API
   requirements-dev.txt Dependensi tambahan untuk tes
-  artifacts/           Model terlatih, tidak ada di git (lihat "Mengunduh model")
+  artifacts/           Model terlatih; hanya random_forest_final.joblib yang tidak ada di git (lihat "Mengunduh model")
   data/                Dataset, tidak ada di git (lihat "Mereproduksi eksperimen")
 ```
 
@@ -30,14 +32,14 @@ Ada dua jalur, pilih salah satu.
 Cara ini paling cepat. Server ada di jaringan kampus (`172.22.44.30`, port 8000), jadi laptop atau HP harus tersambung ke Wi-Fi atau VPN kampus dan servernya harus sedang menyala.
 
 - Untuk mencoba API lewat browser, buka `http://172.22.44.30:8000/docs`, lalu coba `POST /predict` atau `POST /predict/mentah`.
-- Untuk mencoba aplikasinya, jalankan dengan `--dart-define=PAKAI_SERVER=true` (lihat bagian Aplikasi Flutter).
+- Untuk mencoba aplikasinya, ubah `_pakaiServer` menjadi `true` di `glysense_app/lib/services/api_service.dart` (lihat bagian Aplikasi Flutter).
 - Untuk memastikan server hidup, buka `http://172.22.44.30:8000/health`. Hasilnya `{"status":"ok", ...}`.
 
 ### Jalur B: menjalankan sendiri di komputer lokal
 
 Cara ini tidak butuh server kampus.
 
-1. Siapkan Python 3.11 atau lebih baru, lalu clone repositori dan pasang dependensinya.
+1. Siapkan Python 3.14 (kami memakai 3.14.10; versi paket di `requirements.txt` dikunci sesuai versi itu), lalu clone repositori dan pasang dependensinya.
 
 ```bash
 git clone https://github.com/JoyMarthinAruan/glysense-project.git
@@ -51,7 +53,7 @@ python -m venv venv
 pip install -r requirements.txt
 ```
 
-2. Unduh model (lihat bagian berikutnya) dan taruh di `glysense_backend/artifacts/`.
+2. Unduh model Random Forest (lihat bagian berikutnya) dan taruh di `glysense_backend/artifacts/`.
 
 3. Jalankan API.
 
@@ -61,25 +63,38 @@ uvicorn main:app --port 8000
 
 4. Cek `http://127.0.0.1:8000/health` dan `http://127.0.0.1:8000/docs`.
 
-5. Jalankan aplikasinya (lihat bagian Aplikasi Flutter). Tanpa opsi tambahan, aplikasi otomatis memakai backend lokal.
+5. Jalankan aplikasinya (lihat bagian Aplikasi Flutter). Tanpa mengubah apa pun, aplikasi memakai backend lokal: emulator Android lewat `10.0.2.2:8000`, web dan desktop lewat `127.0.0.1:8000`.
 
 ## Mengunduh model
 
-Model tidak kami simpan di git karena `random_forest_final.joblib` terlalu besar (GitHub membatasi satu file maksimal 100 MB). Modelnya ada di halaman Releases repositori ini:
+Model tidak kami simpan seluruhnya di git karena `random_forest_final.joblib` terlalu besar (sekitar 1,1 GB, sedangkan GitHub membatasi satu file di repositori maksimal 100 MB). Berkas itu ada di halaman Releases repositori ini (rilis `model-v1`):
 
 <https://github.com/JoyMarthinAruan/glysense-project/releases>
 
-Taruh semua berkas berikut di `glysense_backend/artifacts/`.
+Taruh `random_forest_final.joblib` di `glysense_backend/artifacts/`. Berkas lainnya sudah ikut saat `git clone`.
 
-| Berkas | Fungsi |
-|---|---|
-| `random_forest_final.joblib` | Model dasar Random Forest |
-| `xgboost_final.joblib` | Model dasar XGBoost |
-| `meta_logistic_regression.joblib` | Meta-learner untuk stacking |
-| `feature_names.joblib` | Urutan 21 fitur masukan |
-| `prediabetes_threshold.txt` | Ambang keputusan untuk kelas prediabetes |
+| Berkas | Fungsi | Asal |
+|---|---|---|
+| `random_forest_final.joblib` | Model dasar Random Forest | Unduh dari Releases |
+| `xgboost_final.joblib` | Model dasar XGBoost | Sudah ada di git |
+| `meta_logistic_regression.joblib` | Meta-learner untuk stacking | Sudah ada di git |
+| `feature_names.joblib` | Urutan 21 fitur masukan | Sudah ada di git |
+| `prediabetes_threshold.txt` | Ambang keputusan untuk kelas prediabetes (0,39) | Sudah ada di git |
 
-Kalau salah satu berkas ini tidak ada, API gagal dimuat saat dijalankan.
+Pastikan berkas yang diunduh utuh dengan memeriksa ukuran dan hash SHA-256-nya.
+
+- Ukuran: 1.100.137.697 byte
+- SHA-256: `67A0A08C587677E5E198BC0B39CFFA7CA1BCFE800462833648B53B14C2AF2F77`
+
+```bash
+# Windows (PowerShell)
+Get-FileHash glysense_backend\artifacts\random_forest_final.joblib -Algorithm SHA256
+
+# Linux/macOS
+sha256sum glysense_backend/artifacts/random_forest_final.joblib
+```
+
+Kalau berkas ini tidak ada atau hash-nya berbeda, API gagal dimuat atau memberi hasil yang salah.
 
 ## API
 
@@ -103,14 +118,20 @@ cd glysense_app
 flutter pub get
 ```
 
-| Tujuan | Perintah |
-|---|---|
-| Backend lokal (emulator Android, web, desktop) | `flutter run` |
-| HP Android asli lewat USB, backend lokal | `adb reverse tcp:8000 tcp:8000` lalu `flutter run --dart-define=API_URL=http://localhost:8000` |
-| Server kampus | `flutter run --dart-define=PAKAI_SERVER=true` |
-| APK untuk server kampus | `flutter build apk --release --dart-define=PAKAI_SERVER=true` |
+Alamat backend diatur di `lib/services/api_service.dart` oleh konstanta `_pakaiServer`:
 
-Aplikasi memakai HTTP, belum HTTPS. Izin internet dan izin HTTP ke server kampus serta alamat lokal diatur di `android/app/src/main/AndroidManifest.xml` dan `android/app/src/main/res/xml/network_security_config.xml`. Kalau alamat server berubah, ubah `_serverUrl` di `lib/services/api_service.dart` dan alamat di file konfigurasi jaringan tadi.
+- `false` (bawaan): backend lokal. Emulator Android memakai `http://10.0.2.2:8000`, web dan desktop memakai `http://127.0.0.1:8000`.
+- `true`: server kampus di alamat `_serverUrl` (`http://172.22.44.30:8000`).
+
+| Tujuan | Langkah |
+|---|---|
+| Emulator Android, backend lokal | Nyalakan emulator, lalu `flutter run -d emulator-5554` (tambahkan `--release` untuk versi rilis) |
+| Web (Chrome), backend lokal | `flutter run -d chrome --web-port 5000` |
+| HP Android asli di Wi-Fi yang sama dengan laptop | Jalankan backend dengan `uvicorn main:app --host 0.0.0.0 --port 8000`, ubah `_pakaiServer` menjadi `true` dan `_serverUrl` menjadi `http://IP-LAPTOP:8000`, lalu `flutter run` |
+| Server kampus | Ubah `_pakaiServer` menjadi `true`, lalu `flutter run` |
+| APK rilis | `flutter build apk --release`; hasilnya di `build/app/outputs/flutter-apk/app-release.apk` |
+
+Aplikasi memakai HTTP, belum HTTPS. Izin internet dan izin HTTP (`usesCleartextTraffic`) diatur di `android/app/src/main/AndroidManifest.xml`. Kalau alamat server berubah, ubah `_serverUrl` di `lib/services/api_service.dart`.
 
 ## Tes
 
@@ -124,7 +145,7 @@ Tes API butuh model yang sudah terpasang di `artifacts/`.
 
 ## Mereproduksi eksperimen
 
-Semua eksperimen ada di `glysense_backend/notebooks/` dan sudah berisi output, jadi hasilnya bisa langsung dibaca di GitHub tanpa dijalankan ulang.
+Semua eksperimen ada di `glysense_backend/notebooks/`. Notebook 01 sampai 16, 18, dan 09b sudah berisi output, jadi hasilnya bisa langsung dibaca di GitHub tanpa dijalankan ulang. Notebook 17 sengaja disimpan tanpa output karena hanya boleh dijalankan satu kali; hasilnya ada di `glysense_backend/hasil_eksperimen/17_uji_final/`.
 
 Datanya dataset Diabetes Health Indicators (BRFSS 2015, berkas `diabetes_012_health_indicators_BRFSS2015.csv`, 253.680 baris, 3 kelas). Unduh dari Kaggle dan taruh di `glysense_backend/data/`. Notebook 02 membagi data dengan `random_state=2026`, stratifikasi, 80% untuk latih dan 20% untuk uji (`train_final.csv` dan `test_final_locked.csv`).
 
@@ -133,22 +154,23 @@ Datanya dataset Diabetes Health Indicators (BRFSS 2015, berkas `diabetes_012_hea
 | 01 sampai 03 | Pemeriksaan data, pembagian data, bobot kelas |
 | 04 sampai 06 | Random Forest, XGBoost, dan perbandingan awal |
 | 07, 08 | Penyetelan hiperparameter dengan Random Search |
-| 09 | Analisis SHAP |
+| 09 | Analisis SHAP untuk probabilitas prediabetes |
+| 09b | Analisis SHAP untuk kelas diabetes dan prediabetes pada stacking |
 | 10 | Pelatihan stacking (Hybrid) |
 | 11 sampai 13 | Validasi silang, penyetelan ambang, perbandingan kalibrasi |
 | 14 | Analisis data (korelasi, duplikat, pola yang berkonflik) |
 | 15, 15a | Eksperimen utama skenario A (tanpa CSL) dan B (dengan CSL), serta penyetelan skenario A |
 | 16 | Aturan keputusan (argmax, ambang, alpha) dan kalibrasi |
-| 17 | Uji final satu kali pada `test_final_locked.csv` |
+| 17 | Uji final satu kali pada `test_final_locked.csv` (sudah dijalankan; hasil di `hasil_eksperimen/17_uji_final/`) |
 | 18 | Analisis pelengkap: presisi per kelas, ROC-AUC, PR-AUC, Log Loss, dan Brier |
 
-`test_final_locked.csv` tidak kami pakai di tahap mana pun sebelum notebook 17. Notebook 17 membuat berkas kunci begitu data uji terbaca, lalu menolak dijalankan untuk kedua kalinya. Notebook 02 juga jangan dijalankan lagi di folder yang pembagian finalnya sudah ada.
+`test_final_locked.csv` tidak kami pakai di tahap mana pun sebelum notebook 17. Sebelum uji final, ambang dan hiperparameter dikunci di `glysense_backend/konfigurasi_terkunci.json` (SHA-256 `0776d3423403977624886192c0ee2d3717a07a08b3b3d6b69ed42d4fe85418d4`, commit `bb10c33`). Notebook 17 membuat berkas kunci begitu data uji terbaca, lalu menolak dijalankan untuk kedua kalinya, dan sudah dijalankan satu kali. Notebook 02 juga jangan dijalankan lagi di folder yang pembagian finalnya sudah ada.
 
 Notebook 15 menyimpan checkpoint tiap lipatan, jadi bisa dilanjutkan kalau terhenti. Notebook 15a butuh sekitar 25 menit di server 4 inti.
 
 ## Hasil dan keterbatasan
 
-Ini hasil validasi silang 5 lipatan (seed 42) pada data latih, untuk konfigurasi kandidat Hybrid berbobot dengan CSL dan ambang berdasarkan G-Mean.
+Ini hasil validasi silang 5 lipatan (seed 42) pada data latih, untuk konfigurasi kandidat Hybrid berbobot dengan CSL dan ambang berdasarkan G-Mean. Hasil uji final pada data uji (satu kali pelaksanaan, dengan selang kepercayaan bootstrap 95%) ada di `glysense_backend/hasil_eksperimen/17_uji_final/`.
 
 | Metrik | Nilai |
 |---|---|
@@ -164,6 +186,5 @@ Beberapa hal yang perlu dibaca bersama angka di atas:
 - Hybrid dan XGBoost setara pada metrik yang tidak bergantung pada aturan keputusan (ROC-AUC dan PR-AUC). Selisihnya kecil dan tidak bermakna (notebook 18).
 - Sekitar 12% baris validasi punya kembaran persis di data latih. Efeknya pada G-Mean sekitar 0,006 dan hampir semuanya terjadi di kelas 0. Hasil dengan dan tanpa baris kembar ada di notebook 15 (bagian 11) dan notebook 17 (bagian 10).
 - Kalibrasi tidak dipakai. Kalibrasi memperbaiki Log Loss, tetapi G-Mean turun karena recall prediabetes ikut turun. Skor yang ditampilkan adalah skor risiko, bukan peluang sebenarnya.
+- Analisis SHAP menunjukkan faktor yang paling memengaruhi prediksi model adalah kesehatan umum, tekanan darah tinggi, BMI, usia, dan kolesterol tinggi. Fitur gaya hidup seperti aktivitas fisik, konsumsi buah dan sayur, serta merokok berkontribusi kecil. Ini pola yang dipelajari model, bukan hubungan sebab-akibat.
 - Datanya survei BRFSS 2015 dari Amerika Serikat dan berupa laporan responden sendiri, jadi hasilnya belum tentu berlaku untuk populasi lain.
-
-
