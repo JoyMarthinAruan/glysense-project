@@ -5,7 +5,7 @@ import 'package:flutter/foundation.dart' show kIsWeb;   // BARU
 import 'package:http/http.dart' as http;
 
 class ApiService {
-  static const bool _pakaiServer = false; // false = backend lokal, true = server (_serverUrl)
+  static const bool _pakaiServer = bool.fromEnvironment('PAKAI_SERVER', defaultValue: false); // false = backend lokal, true = server (_serverUrl)
   static const String _serverUrl = 'http://172.22.44.30:8000';
 
   static String get baseUrl {
