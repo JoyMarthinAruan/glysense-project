@@ -19,7 +19,7 @@ glysense_backend/    API FastAPI, model, notebook eksperimen, dan tes
   konfigurasi_terkunci.json  Parameter yang dikunci sebelum uji final
   requirements.txt     Dependensi untuk menjalankan API
   requirements-dev.txt Dependensi tambahan untuk tes
-  artifacts/           Model terlatih; hanya random_forest_final.joblib yang tidak ada di git (lihat "Mengunduh model")
+  artifacts/           Model terlatih; hanya random_forest_final.joblib yang tidak ada di git; berkasnya ada di Releases sebagai zip (lihat "Mengunduh model")
   data/                Dataset, tidak ada di git (lihat "Mereproduksi eksperimen")
 ```
 
@@ -53,7 +53,7 @@ python -m venv venv
 pip install -r requirements.txt
 ```
 
-2. Unduh model Random Forest (lihat bagian berikutnya) dan taruh di `glysense_backend/artifacts/`.
+2. Unduh model Random Forest (lihat bagian berikutnya), ekstrak, dan pastikan `random_forest_final.joblib` berada di `glysense_backend/artifacts/`.
 
 3. Jalankan API.
 
@@ -67,15 +67,25 @@ uvicorn main:app --port 8000
 
 ## Mengunduh model
 
-Model tidak kami simpan seluruhnya di git karena `random_forest_final.joblib` terlalu besar (sekitar 1,1 GB, sedangkan GitHub membatasi satu file di repositori maksimal 100 MB). Berkas itu ada di halaman Releases repositori ini (rilis `model-v1`):
+Model tidak kami simpan seluruhnya di git karena `random_forest_final.joblib` terlalu besar (sekitar 1,1 GB, sedangkan GitHub membatasi satu file di repositori maksimal 100 MB). Berkas itu kami kompres menjadi `random_forest_final.zip` (sekitar 281 MB) dan diletakkan di halaman Releases repositori ini (rilis `model-v1`):
 
-<https://github.com/JoyMarthinAruan/glysense-project/releases>
+<https://github.com/JoyMarthinAruan/glysense-project/releases/tag/model-v1>
 
-Taruh `random_forest_final.joblib` di `glysense_backend/artifacts/`. Berkas lainnya sudah ikut saat `git clone`.
+Unduh `random_forest_final.zip`, lalu ekstrak ke `glysense_backend/artifacts/` supaya `random_forest_final.joblib` berada di folder itu. Dari folder utama proyek:
+
+```bash
+# Windows (PowerShell)
+Expand-Archive random_forest_final.zip -DestinationPath glysense_backend\artifacts
+
+# Linux/macOS
+unzip random_forest_final.zip -d glysense_backend/artifacts/
+```
+
+Berkas lainnya sudah ikut saat `git clone`.
 
 | Berkas | Fungsi | Asal |
 |---|---|---|
-| `random_forest_final.joblib` | Model dasar Random Forest | Unduh dari Releases |
+| `random_forest_final.joblib` | Model dasar Random Forest | Ekstrak dari `random_forest_final.zip` di Releases |
 | `xgboost_final.joblib` | Model dasar XGBoost | Sudah ada di git |
 | `meta_logistic_regression.joblib` | Meta-learner untuk stacking | Sudah ada di git |
 | `feature_names.joblib` | Urutan 21 fitur masukan | Sudah ada di git |
@@ -83,14 +93,18 @@ Taruh `random_forest_final.joblib` di `glysense_backend/artifacts/`. Berkas lain
 
 Pastikan berkas yang diunduh utuh dengan memeriksa ukuran dan hash SHA-256-nya.
 
-- Ukuran: 1.100.137.697 byte
-- SHA-256: `67A0A08C587677E5E198BC0B39CFFA7CA1BCFE800462833648B53B14C2AF2F77`
+| Berkas | Ukuran | SHA-256 |
+|---|---|---|
+| `random_forest_final.zip` | 295.044.562 byte | `27524E75397FC7BA16967CF295E2FD9187C29D39C6D62F1BEE699F31622B0C3E` |
+| `random_forest_final.joblib` (setelah diekstrak) | 1.100.137.697 byte | `67A0A08C587677E5E198BC0B39CFFA7CA1BCFE800462833648B53B14C2AF2F77` |
 
 ```bash
 # Windows (PowerShell)
+Get-FileHash random_forest_final.zip -Algorithm SHA256
 Get-FileHash glysense_backend\artifacts\random_forest_final.joblib -Algorithm SHA256
 
 # Linux/macOS
+sha256sum random_forest_final.zip
 sha256sum glysense_backend/artifacts/random_forest_final.joblib
 ```
 
