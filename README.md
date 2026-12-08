@@ -32,7 +32,7 @@ Ada dua jalur, pilih salah satu.
 Cara ini paling cepat. Server ada di jaringan kampus (`172.22.44.30`, port 8000), jadi laptop atau HP harus tersambung ke Wi-Fi atau VPN kampus dan servernya harus sedang menyala.
 
 - Untuk mencoba API lewat browser, buka `http://172.22.44.30:8000/docs`, lalu coba `POST /predict` atau `POST /predict/mentah`.
-- Untuk mencoba aplikasinya, ubah `_pakaiServer` menjadi `true` di `glysense_app/lib/services/api_service.dart` (lihat bagian Aplikasi Flutter).
+- Untuk mencoba aplikasinya, jalankan atau bangun dengan `--dart-define=PAKAI_SERVER=true` (lihat bagian Aplikasi Flutter).
 - Untuk memastikan server hidup, buka `http://172.22.44.30:8000/health`. Hasilnya `{"status":"ok", ...}`.
 
 ### Jalur B: menjalankan sendiri di komputer lokal
@@ -132,18 +132,18 @@ cd glysense_app
 flutter pub get
 ```
 
-Alamat backend diatur di `lib/services/api_service.dart` oleh konstanta `_pakaiServer`:
+Alamat backend dipilih lewat opsi `--dart-define=PAKAI_SERVER=...` saat `flutter run` atau `flutter build`; nilainya dibaca di `lib/services/api_service.dart`:
 
-- `false` (bawaan): backend lokal. Emulator Android memakai `http://10.0.2.2:8000`, web dan desktop memakai `http://127.0.0.1:8000`.
-- `true`: server kampus di alamat `_serverUrl` (`http://172.22.44.30:8000`).
+- `false` (bawaan, tanpa opsi): backend lokal. Emulator Android memakai `http://10.0.2.2:8000`, web dan desktop memakai `http://127.0.0.1:8000`.
+- `true`: server kampus di alamat `_serverUrl` (`http://172.22.44.30:8000`). Server hanya bisa dijangkau dari jaringan kampus (Wi-Fi atau VPN).
 
 | Tujuan | Langkah |
 |---|---|
 | Emulator Android, backend lokal | Nyalakan emulator, lalu `flutter run -d emulator-5554` (tambahkan `--release` untuk versi rilis) |
 | Web (Chrome), backend lokal | `flutter run -d chrome --web-port 5000` |
-| HP Android asli di Wi-Fi yang sama dengan laptop | Jalankan backend dengan `uvicorn main:app --host 0.0.0.0 --port 8000`, ubah `_pakaiServer` menjadi `true` dan `_serverUrl` menjadi `http://IP-LAPTOP:8000`, lalu `flutter run` |
-| Server kampus | Ubah `_pakaiServer` menjadi `true`, lalu `flutter run` |
-| APK rilis | `flutter build apk --release`; hasilnya di `build/app/outputs/flutter-apk/app-release.apk` |
+| HP Android asli di Wi-Fi yang sama dengan laptop | Jalankan backend dengan `uvicorn main:app --host 0.0.0.0 --port 8000`, ubah `_serverUrl` menjadi `http://IP-LAPTOP:8000`, lalu `flutter run --dart-define=PAKAI_SERVER=true` |
+| Server kampus | `flutter run --dart-define=PAKAI_SERVER=true` (perangkat harus tersambung ke jaringan kampus) |
+| APK rilis | `flutter build apk --release` (backend lokal) atau `flutter build apk --release --dart-define=PAKAI_SERVER=true` (server kampus); hasilnya di `build/app/outputs/flutter-apk/app-release.apk` |
 
 Aplikasi memakai HTTP, belum HTTPS. Izin internet dan izin HTTP (`usesCleartextTraffic`) diatur di `android/app/src/main/AndroidManifest.xml`. Kalau alamat server berubah, ubah `_serverUrl` di `lib/services/api_service.dart`.
 
